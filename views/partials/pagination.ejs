@@ -1,0 +1,25 @@
+<%
+    const activePage = typeof currentPage !== "undefined" ? Number(currentPage) : (typeof page !== "undefined" ? Number(page) : 1);
+    const total = typeof totalPages !== "undefined" ? Number(totalPages) : 1;
+    const rawQuery = typeof paginationQuery !== "undefined" && paginationQuery ? String(paginationQuery).trim() : "";
+    const cleanQuery = rawQuery.replace(/^[?&]+/, "");
+    const querySuffix = cleanQuery ? "&" + cleanQuery : "";
+    const targetUrl = typeof baseUrl !== "undefined" && baseUrl ? baseUrl : (typeof currentPath !== "undefined" ? currentPath : "");
+%>
+<% if (total > 1) { %>
+<nav aria-label="Sayfalama" class="mt-4">
+    <ul class="pagination justify-content-center flex-wrap gap-1 mb-0">
+        <li class="page-item <%= activePage <= 1 ? 'disabled' : '' %>">
+            <a class="page-link" href="<%= activePage > 1 ? targetUrl + '?sayfa=' + (activePage - 1) + querySuffix : '#' %>" aria-label="Önceki sayfa" <%= activePage <= 1 ? 'tabindex="-1" aria-disabled="true"' : '' %>>Önceki</a>
+        </li>
+        <% for (let i = 1; i <= total; i++) { %>
+        <li class="page-item <%= i === activePage ? 'active' : '' %>" <%= i === activePage ? 'aria-current="page"' : '' %>>
+            <a class="page-link" href="<%= targetUrl + '?sayfa=' + i + querySuffix %>"><%= i %></a>
+        </li>
+        <% } %>
+        <li class="page-item <%= activePage >= total ? 'disabled' : '' %>">
+            <a class="page-link" href="<%= activePage < total ? targetUrl + '?sayfa=' + (activePage + 1) + querySuffix : '#' %>" aria-label="Sonraki sayfa" <%= activePage >= total ? 'tabindex="-1" aria-disabled="true"' : '' %>>Sonraki</a>
+        </li>
+    </ul>
+</nav>
+<% } %>

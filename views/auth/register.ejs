@@ -1,0 +1,105 @@
+<%
+    const fd = typeof formData !== "undefined" && formData ? formData : {};
+%>
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <%- include("../partials/head") %>
+</head>
+<body>
+    <%- include("../partials/navbar") %>
+
+    <main class="container py-5">
+        <div class="cp-auth-wrap">
+            <div class="cp-panel">
+                <h1 class="mb-2"><%= contentTitle %></h1>
+                <p class="cp-text-muted mb-4">Kayıt olarak mahallenizdeki sorunları bildirebilir ve çözüm sürecini izleyebilirsiniz.</p>
+
+                <% if (typeof message !== "undefined" && message) { %>
+                <div class="alert alert-<%= (typeof message === 'object' && message.class) ? message.class : 'warning' %>" role="alert">
+                    <%= (typeof message === "object" && message.text) ? message.text : message %>
+                </div>
+                <% } %>
+
+                <form action="/auth/register" method="post" novalidate>
+                    <input type="hidden" name="_csrf" value="<%= typeof csrfToken !== "undefined" ? csrfToken : "" %>">
+
+                    <div class="mb-3">
+                        <label for="registerFullname" class="form-label">Ad soyad</label>
+                        <input
+                            type="text"
+                            class="form-control"
+                            id="registerFullname"
+                            name="fullname"
+                            value="<%= fd.fullname ? fd.fullname : '' %>"
+                            autocomplete="name"
+                            required
+                        >
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="registerEmail" class="form-label">E-posta</label>
+                        <input
+                            type="email"
+                            class="form-control"
+                            id="registerEmail"
+                            name="email"
+                            value="<%= fd.email ? fd.email : '' %>"
+                            autocomplete="email"
+                            required
+                        >
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="registerPhone" class="form-label">Telefon (isteğe bağlı)</label>
+                        <input
+                            type="tel"
+                            class="form-control cp-tabular"
+                            id="registerPhone"
+                            name="phone"
+                            value="<%= fd.phone ? fd.phone : '' %>"
+                            autocomplete="tel"
+                        >
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="registerPassword" class="form-label">Şifre</label>
+                        <input
+                            type="password"
+                            class="form-control"
+                            id="registerPassword"
+                            name="password"
+                            autocomplete="new-password"
+                            required
+                        >
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="registerPasswordConfirm" class="form-label">Şifre tekrar</label>
+                        <input
+                            type="password"
+                            class="form-control"
+                            id="registerPasswordConfirm"
+                            name="passwordConfirm"
+                            autocomplete="new-password"
+                            required
+                        >
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-100 py-2">Hesap oluştur</button>
+                </form>
+
+                <hr class="my-4">
+
+                <p class="mb-0 cp-text-sm cp-text-muted text-center">
+                    Zaten hesabınız var mı?
+                    <a href="/auth/login" class="fw-semibold">Giriş yapın</a>
+                </p>
+            </div>
+        </div>
+    </main>
+
+    <%- include("../partials/footer") %>
+    <%- include("../partials/script") %>
+</body>
+</html>

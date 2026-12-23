@@ -1,0 +1,162 @@
+<%
+    function formatTrDate(value) {
+        if (!value) return "";
+        const d = new Date(value);
+        if (Number.isNaN(d.getTime())) return "";
+        const day = String(d.getDate()).padStart(2, "0");
+        const month = String(d.getMonth() + 1).padStart(2, "0");
+        const year = d.getFullYear();
+        return day + "." + month + "." + year;
+    }
+    const filterAction = (typeof activeCategory !== "undefined" && activeCategory)
+        ? "/talepler/kategori/" + activeCategory.url
+        : "/talepler";
+    const statusMap = typeof statuses !== "undefined" && statuses ? statuses : {};
+%>
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <%- include("../partials/head") %>
+</head>
+<body>
+    <%- include("../partials/navbar") %>
+
+    <main class="container py-4">
+        <div class="cp-page-header d-flex flex-column flex-sm-row align-items-sm-end justify-content-between gap-3">
+            <div>
+                <h1 class="mb-1"><%= contentTitle %></h1>
+                <p class="mb-0 cp-text-sm cp-text-muted cp-tabular">
+                    Toplam <%= typeof totalCount !== "undefined" ? totalCount : reports.length %> talep listeleniyor.
+                    <% if (typeof activeCategory !== "undefined" && activeCategory) { %>
+                    <a href="/talepler" class="ms-2 fw-semibold">Kategori filtresini temizle</a>
+                    <% } %>
+                </p>
+            </div>
+            <% if (typeof isStaff === "undefined" || !isStaff) { %>
+            <a href="/talep-olustur" class="btn-signal btn-signal-mobile-full">
+                <i class="bi bi-plus-square-fill" aria-hidden="true"></i>
+                <span>Sorun bildir</span>
+            </a>
+            <% } %>
+        </div>
+
+        <% if (typeof message !== "undefined" && message) { %>
+        <div class="alert alert-<%= (typeof message === 'object' && message.class) ? message.class : 'info' %> mb-4" role="alert">
+            <%= (typeof message === "object" && message.text) ? message.text : message %>
+        </div>
+        <% } %>
+
+        <nav aria-label="Kategori filtresi" class="mb-3">
+            <div class="cp-cat-strip">
+                <a href="/talepler" class="cp-cat-link <%= (typeof activeCategory === 'undefined' || !activeCategory) ? 'active' : '' %>">Tümü</a>
+                <% categories.forEach(function (cat) { %>
+                <a href="/talepler/kategori/<%= cat.url %>" class="cp-cat-link <%= (typeof activeCategory !== 'undefined' && activeCategory && activeCategory.id === cat.id) ? 'active' : '' %>">
+                    <%= cat.name %>
+                </a>
+                <% }); %>
+            </div>
+        </nav>
+
+        <section class="cp-panel cp-panel-compact mb-4" aria-label="Filtreler">
+            <form action="<%= filterAction %>" method="get" class="row g-3 align-items-end">
+                <div class="col-12 col-md-4">
+                    <label for="filterNeighborhood" class="form-label cp-text-sm">Mahalle</label>
+                    <select name="mahalle" id="filterNeighborhood" class="form-select">
+                        <option value="">Tüm mahalleler</option>
+                        <% neighborhoods.forEach(function (nb) { %>
+                        <option value="<%= nb.id %>" <%= String(selectedNeighborhood || "") === String(nb.id) ? "selected" : "" %>>
+                            <%= nb.name %>
+                        </option>
+                        <% }); %>
+                    </select>
+                </div>
+
+                <div class="col-12 col-md-4">
+                    <label for="filterStatus" class="form-label cp-text-sm">Durum</label>
+                    <select name="durum" id="filterStatus" class="form-select">
+                        <option value="">Tüm durumlar</option>
+                        <% Object.keys(statusMap).forEach(function (key) { %>
+                        <option value="<%= key %>" <%= String(selectedStatus || "") === key ? "selected" : "" %>>
+                            <%= statusMap[key].label %>
+                        </option>
+                        <% }); %>
+                    </select>
+                </div>
+
+                <div class="col-12 col-md-4 d-flex gap-2">
+                    <button type="submit" class="btn btn-primary">Filtrele</button>
+                    <a href="/talepler" class="btn btn-outline-secondary">Temizle</a>
+                </div>
+            </form>
+        </section>
+
+        <section class="cp-panel" aria-label="Talep listesi">
+            <% if (reports && reports.length > 0) { %>
+            <div>
+                <% reports.forEach(function (report) { %>
+                <article class="cp-report-item">
+                    <% if (report.image) { %>
+                    <a href="/talep/<%= report.url %>" class="flex-shrink-0" tabindex="-1" aria-hidden="true">
+                        <img src="/static/images/<%= report.image %>" alt="<%= report.title %>" class="cp-report-thumb-72">
+                    </a>
+                    <% } else { %>
+                    <div class="cp-report-thumb-empty" aria-hidden="true">
+                        <i class="bi bi-image mb-1"></i>
+                        <span>Fotoğraf yok</span>
+                    </div>
+                    <% } %>
+
+                    <div class="cp-report-item-body">
+                        <div class="d-flex flex-wrap align-items-baseline gap-2 mb-1">
+                            <span class="cp-report-id">#<%= String(report.id).padStart(5, "0") %></span>
+                            <a href="/talep/<%= report.url %>" class="cp-report-title"><%= report.title %></a>
+                        </div>
+                        <div class="cp-report-meta">
+                            <% if (report.neighborhood) { %>
+                            <span><%= report.neighborhood.name %></span>
+                            <% } %>
+                            <% if (report.category) { %>
+                            <span><%= report.category.name %></span>
+                            <% } %>
+                            <span class="cp-tabular"><%= formatTrDate(report.createdAt) %></span>
+                        </div>
+                    </div>
+
+                    <div class="cp-report-item-aside">
+                        <%- include("../partials/status", { statusKey: report.status }) %>
+                        <span class="cp-text-sm cp-text-muted cp-tabular">
+                            <%= report.supporters ? report.supporters.length : 0 %> destek
+                        </span>
+                    </div>
+                </article>
+                <% }); %>
+            </div>
+            <% } else { %>
+            <div class="py-4 text-center">
+                <p class="fw-bold mb-2">Bu filtrelere uygun talep bulunamadı.</p>
+                <p class="cp-text-muted mb-3">Filtreleri temizleyebilir veya yeni bir sorun bildirimi oluşturabilirsiniz.</p>
+                <div class="d-flex flex-wrap justify-content-center gap-2">
+                    <a href="/talepler" class="btn btn-outline-primary">Filtreleri temizle</a>
+                    <% if (typeof isStaff === "undefined" || !isStaff) { %>
+                    <a href="/talep-olustur" class="btn-signal">
+                        <i class="bi bi-plus-square-fill" aria-hidden="true"></i>
+                        <span>Sorun bildir</span>
+                    </a>
+                    <% } %>
+                </div>
+            </div>
+            <% } %>
+        </section>
+
+        <%- include("../partials/pagination", {
+            currentPage: currentPage,
+            totalPages: totalPages,
+            paginationQuery: typeof paginationQuery !== "undefined" ? paginationQuery : "",
+            baseUrl: filterAction
+        }) %>
+    </main>
+
+    <%- include("../partials/footer") %>
+    <%- include("../partials/script") %>
+</body>
+</html>

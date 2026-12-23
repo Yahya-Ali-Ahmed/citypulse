@@ -1,0 +1,47 @@
+<%
+    const siteName = typeof site !== "undefined" ? site.name : "CityPulse";
+    const siteCity = typeof site !== "undefined" ? site.city : "Kastamonu";
+    const visitors = typeof visitorCount !== "undefined" ? visitorCount : 0;
+    const online = typeof onlineUsers !== "undefined" ? onlineUsers : 0;
+%>
+<footer class="cp-footer py-4">
+    <div class="container">
+        <div class="row gy-3 align-items-start">
+            <div class="col-md-5">
+                <p class="fw-bold fs-5 mb-1 text-white"><%= siteName %> - <%= siteCity %></p>
+                <p class="mb-0 cp-text-sm cp-footer-muted">
+                    Kastamonu Belediye Hizmet Binası, Hepkebirler Mah. Cumhuriyet Meydanı No: 1
+                </p>
+                <p class="mb-0 cp-text-sm cp-tabular cp-footer-muted">
+                    Vatandaş masası: 0366 214 10 00
+                </p>
+            </div>
+            <div class="col-md-3">
+                <p class="fw-bold mb-1 text-white cp-text-sm">Bağlantılar</p>
+                <ul class="list-unstyled mb-0 cp-text-sm d-flex flex-column gap-1">
+                    <li><a href="/talepler">Talepler</a></li>
+                    <li><a href="/duyurular">Duyurular</a></li>
+                    <li><a href="/galeri">Galeri</a></li>
+                    <li><a href="/site-haritasi">Site haritası</a></li>
+                </ul>
+            </div>
+            <div class="col-md-4 text-md-end">
+                <div class="d-flex flex-wrap justify-content-md-end gap-1 mb-2">
+                    <span class="cp-footer-stat">
+                        <span>Ziyaretçi sayısı:</span>
+                        <strong><%= visitors %></strong>
+                    </span>
+                    <span class="cp-footer-stat">
+                        <span>Çevrimiçi:</span>
+                        <strong><%= online %></strong>
+                    </span>
+                </div>
+            </div>
+        </div>
+        <hr class="cp-footer-divider my-3">
+        <div class="d-flex flex-column flex-sm-row justify-content-between gap-2 cp-text-sm cp-footer-muted">
+            <span><%= siteCity %> Belediyesi vatandaş sorun bildirim platformu.</span>
+            <span><%= siteName %></span>
+        </div>
+    </div>
+</footer>

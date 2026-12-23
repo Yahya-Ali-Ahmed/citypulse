@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <%- include("../partials/head") %>
+</head>
+<body>
+    <%- include("../partials/navbar") %>
+
+    <main class="container py-5">
+        <div class="cp-error-wrap">
+            <div class="cp-panel">
+                <p class="cp-error-code">404</p>
+                <h1 class="mb-2"><%= contentTitle %></h1>
+                <p class="cp-prose cp-text-muted mb-4">
+                    Aradığınız sayfa taşınmış, silinmiş veya adres yanlış yazılmış olabilir. Ana sayfadan veya talep listesinden devam edebilirsiniz.
+                </p>
+                <div class="d-flex flex-wrap gap-2">
+                    <a href="/" class="btn btn-primary">Ana sayfaya dön</a>
+                    <a href="/talepler" class="btn btn-outline-primary">Talepleri görüntüle</a>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <%- include("../partials/footer") %>
+    <%- include("../partials/script") %>
+</body>
+</html>

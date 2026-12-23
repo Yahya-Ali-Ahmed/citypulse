@@ -1,0 +1,182 @@
+<%
+    const activeStep = Number(step) === 2 ? 2 : 1;
+    const fd = typeof formData !== "undefined" && formData ? formData : {};
+    const similar = typeof similarReports !== "undefined" && Array.isArray(similarReports) ? similarReports : [];
+    const selCat = typeof selectedCategory !== "undefined" && selectedCategory ? selectedCategory : null;
+    const selNb = typeof selectedNeighborhood !== "undefined" && selectedNeighborhood ? selectedNeighborhood : null;
+%>
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <%- include("../partials/head") %>
+</head>
+<body>
+    <%- include("../partials/navbar") %>
+
+    <main class="container py-4">
+        <div class="mx-auto" style="max-width: 780px;">
+            <div class="cp-page-header">
+                <h1 class="mb-1"><%= contentTitle %></h1>
+                <p class="mb-0 cp-text-muted">Sorununuzu hızlıca iletmek için önce konu ve mahalleyi seçerek açık benzer talepleri kontrol edin.</p>
+            </div>
+
+            <div class="cp-step-bar" aria-label="Talep oluşturma adımları">
+                <span class="cp-step-item <%= activeStep === 1 ? 'active' : 'done' %>" <%= activeStep === 1 ? 'aria-current="step"' : '' %>>
+                    <span class="cp-tabular">1.</span> Konu ve mahalle
+                </span>
+                <span class="cp-step-item <%= activeStep === 2 ? 'active' : '' %>" <%= activeStep === 2 ? 'aria-current="step"' : '' %>>
+                    <span class="cp-tabular">2.</span> Benzer talepler ve detaylar
+                </span>
+            </div>
+
+            <% if (typeof message !== "undefined" && message) { %>
+            <div class="alert alert-<%= (typeof message === 'object' && message.class) ? message.class : 'warning' %> mb-4" role="alert">
+                <%= (typeof message === "object" && message.text) ? message.text : message %>
+            </div>
+            <% } %>
+
+            <% if (activeStep === 1) { %>
+            <section class="cp-panel">
+                <h2 class="h4 mb-3">Konu ve mahalle seçimi</h2>
+                <form action="/talep-olustur" method="get">
+                    <div class="mb-3">
+                        <label for="stepCategory" class="form-label">Kategori</label>
+                        <select name="categoryId" id="stepCategory" class="form-select" required>
+                            <option value="">Kategori seçin</option>
+                            <% categories.forEach(function (cat) { %>
+                            <option value="<%= cat.id %>" <%= (selCat && String(selCat.id) === String(cat.id)) ? "selected" : "" %>>
+                                <%= cat.name %>
+                            </option>
+                            <% }); %>
+                        </select>
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="stepNeighborhood" class="form-label">Mahalle</label>
+                        <select name="neighborhoodId" id="stepNeighborhood" class="form-select" required>
+                            <option value="">Mahalle seçin</option>
+                            <% neighborhoods.forEach(function (nb) { %>
+                            <option value="<%= nb.id %>" <%= (selNb && String(selNb.id) === String(nb.id)) ? "selected" : "" %>>
+                                <%= nb.name %>
+                            </option>
+                            <% }); %>
+                        </select>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary">Benzer talepleri kontrol et</button>
+                </form>
+            </section>
+            <% } else { %>
+            <section class="cp-panel cp-panel-compact mb-4">
+                <div class="d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-2">
+                    <div class="d-flex flex-wrap gap-3 cp-text-sm">
+                        <span><strong class="text-dark">Kategori:</strong> <%= selCat ? selCat.name : "-" %></span>
+                        <span><strong class="text-dark">Mahalle:</strong> <%= selNb ? selNb.name : "-" %></span>
+                    </div>
+                    <a href="/talep-olustur" class="btn btn-sm btn-outline-secondary">Seçimi değiştir</a>
+                </div>
+            </section>
+
+            <% if (similar.length > 0) { %>
+            <section class="cp-warning-panel mb-4" aria-label="Benzer açık talepler">
+                <h2 class="h4 mb-2">Bu mahallede açık benzer talepler var</h2>
+                <p class="cp-text-sm cp-text-muted mb-3">
+                    Aynı sorun daha önce bildirilmiş olabilir. Yeni talep açmak yerine mevcut talebe destek vererek öncelik kazanmasını sağlayabilirsiniz.
+                </p>
+
+                <div>
+                    <% similar.forEach(function (item) { %>
+                    <div class="cp-similar-item">
+                        <div class="flex-grow-1" style="min-width: 200px;">
+                            <div class="d-flex flex-wrap align-items-baseline gap-2 mb-1">
+                                <span class="cp-report-id">#<%= String(item.id).padStart(5, "0") %></span>
+                                <a href="/talep/<%= item.url %>" class="cp-report-title"><%= item.title %></a>
+                            </div>
+                            <p class="mb-1 cp-text-sm cp-text-muted"><%= item.address %></p>
+                            <div class="d-flex flex-wrap align-items-center gap-3">
+                                <%- include("../partials/status", { statusKey: item.status }) %>
+                                <span class="cp-text-sm cp-text-muted cp-tabular">
+                                    <%= item.supporters ? item.supporters.length : 0 %> destek
+                                </span>
+                            </div>
+                        </div>
+
+                        <form action="/talep/<%= item.id %>/destek" method="post" class="flex-shrink-0">
+                            <input type="hidden" name="_csrf" value="<%= typeof csrfToken !== "undefined" ? csrfToken : "" %>">
+                            <button type="submit" class="btn btn-sm btn-outline-primary">Bende de var</button>
+                        </form>
+                    </div>
+                    <% }); %>
+                </div>
+            </section>
+            <% } %>
+
+            <section class="cp-panel">
+                <h2 class="h4 mb-3"><%= similar.length > 0 ? "Benim sorunum farklı" : "Talep bilgileri" %></h2>
+                <form action="/talep-olustur?_csrf=<%= typeof csrfToken !== "undefined" ? csrfToken : "" %>" method="post" enctype="multipart/form-data">
+                    <input type="hidden" name="categoryId" value="<%= selCat ? selCat.id : (fd.categoryId || '') %>">
+                    <input type="hidden" name="neighborhoodId" value="<%= selNb ? selNb.id : (fd.neighborhoodId || '') %>">
+
+                    <div class="mb-3">
+                        <label for="reportTitle" class="form-label">Başlık</label>
+                        <input
+                            type="text"
+                            class="form-control"
+                            id="reportTitle"
+                            name="title"
+                            value="<%= fd.title ? fd.title : '' %>"
+                            maxlength="140"
+                            required
+                        >
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="reportAddress" class="form-label">Açık adres</label>
+                        <input
+                            type="text"
+                            class="form-control"
+                            id="reportAddress"
+                            name="address"
+                            value="<%= fd.address ? fd.address : '' %>"
+                            maxlength="255"
+                            required
+                        >
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="reportDescription" class="form-label">Açıklama</label>
+                        <textarea
+                            class="form-control"
+                            id="reportDescription"
+                            name="description"
+                            rows="5"
+                            required
+                        ><%= fd.description ? fd.description : "" %></textarea>
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="reportImage" class="form-label">Fotoğraf (isteğe bağlı)</label>
+                        <input
+                            type="file"
+                            class="form-control"
+                            id="reportImage"
+                            name="image"
+                            accept="image/jpeg,image/png,image/webp"
+                        >
+                        <div class="form-text cp-text-muted">JPEG, PNG veya WebP, en fazla 5 MB.</div>
+                    </div>
+
+                    <div class="d-flex flex-wrap gap-2">
+                        <button type="submit" class="btn-signal">Talebi gönder</button>
+                        <a href="/talep-olustur" class="btn btn-outline-secondary">Geri dön</a>
+                    </div>
+                </form>
+            </section>
+            <% } %>
+        </div>
+    </main>
+
+    <%- include("../partials/footer") %>
+    <%- include("../partials/script") %>
+</body>
+</html>

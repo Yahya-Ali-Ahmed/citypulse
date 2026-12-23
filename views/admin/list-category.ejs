@@ -1,0 +1,97 @@
+<%
+    const priorityLabels = {
+        dusuk: "Düşük",
+        orta: "Orta",
+        yuksek: "Yüksek"
+    };
+%>
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <%- include("../partials/head", { isAdminLayout: true, useDataTables: true }) %>
+</head>
+<body>
+    <div class="cp-admin-wrapper" id="adminWrapper">
+        <%- include("../partials/admin-sidebar") %>
+
+        <div class="cp-admin-main">
+            <header class="cp-admin-topbar">
+                <div class="d-flex align-items-center gap-2">
+                    <button type="button" id="sidebarToggle" class="btn btn-outline-secondary d-lg-none" aria-expanded="false" aria-label="Yönetim menüsünü aç">
+                        <i class="bi bi-list" aria-hidden="true"></i>
+                        <span>Menü</span>
+                    </button>
+                    <span class="fw-bold"><%= contentTitle %></span>
+                </div>
+                <div class="cp-text-sm cp-text-muted">
+                    <%= typeof fullname !== "undefined" && fullname ? fullname : "Yönetici" %>
+                </div>
+            </header>
+
+            <main class="cp-admin-content">
+                <div class="cp-page-header d-flex flex-column flex-sm-row align-items-sm-end justify-content-between gap-3">
+                    <div>
+                        <h1 class="mb-1"><%= contentTitle %></h1>
+                        <p class="mb-0 cp-text-sm cp-text-muted cp-tabular">
+                            Toplam <%= categories ? categories.length : 0 %> kategori listeleniyor.
+                        </p>
+                    </div>
+                    <a href="/admin/add/category" class="btn btn-primary">Yeni kategori ekle</a>
+                </div>
+
+                <% if (typeof message !== "undefined" && message) { %>
+                <div class="alert alert-<%= (typeof message === 'object' && message.class) ? message.class : 'info' %> mb-4" role="alert">
+                    <%= (typeof message === "object" && message.text) ? message.text : message %>
+                </div>
+                <% } %>
+
+                <section class="cp-panel">
+                    <div class="table-responsive">
+                        <table id="myTable" class="table table-hover align-middle w-100">
+                            <thead>
+                                <tr>
+                                    <th>Kategori adı</th>
+                                    <th>Bağlantı</th>
+                                    <th>Bağlı birim</th>
+                                    <th>Varsayılan öncelik</th>
+                                    <th>İşlem</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <% categories.forEach(function (cat) { %>
+                                <tr>
+                                    <td class="fw-semibold"><%= cat.name %></td>
+                                    <td class="cp-text-sm cp-text-muted"><%= cat.url %></td>
+                                    <td class="cp-text-sm"><%= cat.department ? cat.department.name : "-" %></td>
+                                    <td class="cp-text-sm"><%= priorityLabels[cat.defaultPriority] || "Orta" %></td>
+                                    <td>
+                                        <div class="d-flex flex-wrap gap-1">
+                                            <a href="/admin/edit/category/<%= cat.id %>" class="btn btn-sm btn-outline-primary">Düzenle</a>
+                                            <button
+                                                type="button"
+                                                class="btn btn-sm btn-outline-danger btn-delete-item"
+                                                data-bs-toggle="modal"
+                                                data-bs-target="#deleteModal"
+                                                data-id="<%= cat.id %>"
+                                                data-title="<%= cat.name %>"
+                                                data-action="/admin/delete/category"
+                                                data-button-text="Kategoriyi sil"
+                                            >
+                                                Sil
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <% }); %>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+            </main>
+        </div>
+    </div>
+
+    <%- include("../partials/delete-modal") %>
+    <%- include("../partials/script", { isAdminLayout: true, useDataTables: true }) %>
+</body>
+</html>

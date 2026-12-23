@@ -1,0 +1,21 @@
+<div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="deleteModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title fs-5" id="deleteModalLabel">Silme onayı</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Kapat"></button>
+            </div>
+            <form id="deleteForm" method="post" action="">
+                <input type="hidden" name="_csrf" value="<%= typeof csrfToken !== "undefined" ? csrfToken : "" %>">
+                <input type="hidden" name="id" id="deleteItemId" value="">
+                <div class="modal-body">
+                    <p class="mb-0">"<span id="deleteItemTitle" class="fw-bold"></span>" silinsin mi? Bu işlem geri alınamaz.</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Vazgeç</button>
+                    <button type="submit" class="btn btn-danger" id="deleteSubmitBtn">Sil</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

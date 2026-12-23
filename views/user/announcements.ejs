@@ -1,0 +1,87 @@
+<%
+    function formatTrDate(value) {
+        if (!value) return "";
+        const d = new Date(value);
+        if (Number.isNaN(d.getTime())) return "";
+        const day = String(d.getDate()).padStart(2, "0");
+        const month = String(d.getMonth() + 1).padStart(2, "0");
+        const year = d.getFullYear();
+        return day + "." + month + "." + year;
+    }
+
+    function toExcerpt(html) {
+        if (!html) return "";
+        const plain = String(html).replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
+        return plain.length > 130 ? plain.slice(0, 130) + "..." : plain;
+    }
+%>
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <%- include("../partials/head") %>
+</head>
+<body>
+    <%- include("../partials/navbar") %>
+
+    <main class="container py-4">
+        <div class="cp-page-header">
+            <h1 class="mb-1"><%= contentTitle %></h1>
+            <p class="mb-0 cp-text-sm cp-text-muted cp-tabular">
+                <%= typeof totalCount !== "undefined" ? totalCount : announcements.length %> aktif duyuru yayınlandı.
+            </p>
+        </div>
+
+        <% if (typeof message !== "undefined" && message) { %>
+        <div class="alert alert-<%= (typeof message === 'object' && message.class) ? message.class : 'info' %> mb-4" role="alert">
+            <%= (typeof message === "object" && message.text) ? message.text : message %>
+        </div>
+        <% } %>
+
+        <% if (announcements && announcements.length > 0) { %>
+        <div class="row g-4">
+            <% announcements.forEach(function (item) { %>
+            <div class="col-md-6 col-lg-4">
+                <article class="card h-100 overflow-hidden">
+                    <% if (item.image) { %>
+                    <a href="/duyuru/<%= item.url %>" tabindex="-1" aria-hidden="true">
+                        <img src="/static/images/<%= item.image %>" alt="<%= item.title %>" class="cp-anc-thumb">
+                    </a>
+                    <% } else { %>
+                    <div class="cp-anc-thumb-empty" aria-hidden="true">Görsel yok</div>
+                    <% } %>
+
+                    <div class="card-body d-flex flex-column">
+                        <div class="d-flex flex-wrap justify-content-between gap-2 cp-text-sm cp-text-muted mb-2">
+                            <span><%= item.department ? item.department.name : "Genel duyuru" %></span>
+                            <span class="cp-tabular"><%= formatTrDate(item.createdAt) %></span>
+                        </div>
+                        <h2 class="h5 mb-2">
+                            <a href="/duyuru/<%= item.url %>" class="text-decoration-none text-dark"><%= item.title %></a>
+                        </h2>
+                        <p class="cp-text-sm cp-text-muted mb-3 flex-grow-1"><%= toExcerpt(item.exp) %></p>
+                        <a href="/duyuru/<%= item.url %>" class="cp-text-sm fw-semibold text-decoration-none">Devamını oku</a>
+                    </div>
+                </article>
+            </div>
+            <% }); %>
+        </div>
+
+        <%- include("../partials/pagination", {
+            currentPage: currentPage,
+            totalPages: totalPages,
+            paginationQuery: typeof paginationQuery !== "undefined" ? paginationQuery : "",
+            baseUrl: "/duyurular"
+        }) %>
+        <% } else { %>
+        <section class="cp-panel py-5 text-center">
+            <p class="fw-bold mb-2">Henüz yayınlanmış duyuru bulunmuyor.</p>
+            <p class="cp-text-muted mb-3">Belediye duyuruları yayınlandığında bu sayfada listelenir.</p>
+            <a href="/talepler" class="btn btn-outline-primary">Talepleri incele</a>
+        </section>
+        <% } %>
+    </main>
+
+    <%- include("../partials/footer") %>
+    <%- include("../partials/script") %>
+</body>
+</html>

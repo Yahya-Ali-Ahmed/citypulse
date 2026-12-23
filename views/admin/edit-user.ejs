@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <%- include("../partials/head", { isAdminLayout: true }) %>
+</head>
+<body>
+    <div class="cp-admin-wrapper" id="adminWrapper">
+        <%- include("../partials/admin-sidebar") %>
+
+        <div class="cp-admin-main">
+            <header class="cp-admin-topbar">
+                <div class="d-flex align-items-center gap-2">
+                    <button type="button" id="sidebarToggle" class="btn btn-outline-secondary d-lg-none" aria-expanded="false" aria-label="Yönetim menüsünü aç">
+                        <i class="bi bi-list" aria-hidden="true"></i>
+                        <span>Menü</span>
+                    </button>
+                    <span class="fw-bold"><%= contentTitle %></span>
+                </div>
+                <div class="cp-text-sm cp-text-muted">
+                    <%= typeof fullname !== "undefined" && fullname ? fullname : "Yönetici" %>
+                </div>
+            </header>
+
+            <main class="cp-admin-content">
+                <div class="mb-3">
+                    <a href="/admin/list/user" class="cp-text-sm fw-semibold text-decoration-none">
+                        <i class="bi bi-arrow-left" aria-hidden="true"></i>
+                        <span>Kullanıcı listesine dön</span>
+                    </a>
+                </div>
+
+                <div class="cp-panel" style="max-width: 640px;">
+                    <h1 class="mb-3"><%= contentTitle %></h1>
+
+                    <% if (typeof message !== "undefined" && message) { %>
+                    <div class="alert alert-<%= (typeof message === 'object' && message.class) ? message.class : 'warning' %> mb-4" role="alert">
+                        <%= (typeof message === "object" && message.text) ? message.text : message %>
+                    </div>
+                    <% } %>
+
+                    <form id="userForm" data-mode="edit" action="/admin/edit/user/<%= editUser.id %>" method="post" novalidate>
+                        <input type="hidden" name="_csrf" value="<%= typeof csrfToken !== "undefined" ? csrfToken : "" %>">
+
+                        <div class="mb-3">
+                            <label for="userFullname" class="form-label">Ad soyad</label>
+                            <input
+                                type="text"
+                                class="form-control"
+                                id="userFullname"
+                                name="fullname"
+                                value="<%= editUser.fullname %>"
+                                required
+                            >
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="userEmail" class="form-label">E-posta</label>
+                            <input
+                                type="email"
+                                class="form-control"
+                                id="userEmail"
+                                name="email"
+                                value="<%= editUser.email %>"
+                                required
+                            >
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="userPhone" class="form-label">Telefon</label>
+                            <input
+                                type="tel"
+                                class="form-control cp-tabular"
+                                id="userPhone"
+                                name="phone"
+                                value="<%= editUser.phone ? editUser.phone : '' %>"
+                            >
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="userRole" class="form-label">Rol</label>
+                            <select name="roleId" id="userRole" class="form-select" required>
+                                <% roles.forEach(function (r) { %>
+                                <option value="<%= r.id %>" <%= Number(editUser.roleId) === Number(r.id) ? "selected" : "" %>>
+                                    <%= r.title %>
+                                </option>
+                                <% }); %>
+                            </select>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="userDepartment" class="form-label">Birim (personel için)</label>
+                            <select name="departmentId" id="userDepartment" class="form-select">
+                                <option value="">Birim seçilmedi</option>
+                                <% departments.forEach(function (dep) { %>
+                                <option value="<%= dep.id %>" <%= Number(editUser.departmentId) === Number(dep.id) ? "selected" : "" %>>
+                                    <%= dep.name %>
+                                </option>
+                                <% }); %>
+                            </select>
+                        </div>
+
+                        <div class="mb-4">
+                            <label for="userPassword" class="form-label">Şifre</label>
+                            <input
+                                type="password"
+                                class="form-control"
+                                id="userPassword"
+                                name="password"
+                                autocomplete="new-password"
+                            >
+                            <div class="form-text cp-text-muted">Değiştirmek istemiyorsanız boş bırakın.</div>
+                        </div>
+
+                        <div class="d-flex flex-wrap gap-2">
+                            <button type="submit" class="btn btn-primary">Değişiklikleri kaydet</button>
+                            <a href="/admin/list/user" class="btn btn-outline-secondary">Vazgeç</a>
+                        </div>
+                    </form>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <%- include("../partials/script", { isAdminLayout: true, useValidation: true }) %>
+</body>
+</html>

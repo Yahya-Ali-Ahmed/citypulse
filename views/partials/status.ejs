@@ -1,0 +1,8 @@
+<%
+    const statusMap = typeof statuses !== "undefined" && statuses ? statuses : {};
+    const statusEntry = statusMap[statusKey] || { label: statusKey || "Belirsiz", color: "pending" };
+%>
+<span class="cp-status cp-status-<%= statusEntry.color %>">
+    <span class="cp-status-square" aria-hidden="true"></span>
+    <span><%= statusEntry.label %></span>
+</span>

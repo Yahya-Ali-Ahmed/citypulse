@@ -1,0 +1,80 @@
+<%
+    const catList = typeof categories !== "undefined" && Array.isArray(categories) ? categories : [];
+    const ancList = typeof announcements !== "undefined" && Array.isArray(announcements) ? announcements : [];
+%>
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <%- include("../partials/head") %>
+</head>
+<body>
+    <%- include("../partials/navbar") %>
+
+    <main class="container py-4">
+        <div class="mx-auto" style="max-width: 820px;">
+            <div class="cp-page-header">
+                <h1 class="mb-1"><%= contentTitle %></h1>
+                <p class="mb-0 cp-text-muted">CityPulse üzerindeki tüm sayfalar, kategoriler ve son duyurular.</p>
+            </div>
+
+            <section class="cp-panel">
+                <ul class="cp-sitemap-tree mb-0">
+                    <li><a href="/" class="fw-semibold text-decoration-none">Ana sayfa</a></li>
+                    <li>
+                        <a href="/talepler" class="fw-semibold text-decoration-none">Talepler</a>
+                        <ul>
+                            <li>
+                                <span class="fw-semibold">Kategoriler</span>
+                                <% if (catList.length > 0) { %>
+                                <ul>
+                                    <% catList.forEach(function (c) { %>
+                                    <li><a href="/talepler/kategori/<%= c.url %>"><%= c.name %></a></li>
+                                    <% }); %>
+                                </ul>
+                                <% } %>
+                            </li>
+                            <li><a href="/talep-olustur">Sorun bildir</a></li>
+                        </ul>
+                    </li>
+                    <li>
+                        <a href="/duyurular" class="fw-semibold text-decoration-none">Duyurular</a>
+                        <% if (ancList.length > 0) { %>
+                        <ul>
+                            <% ancList.forEach(function (a) { %>
+                            <li><a href="/duyuru/<%= a.url %>"><%= a.title %></a></li>
+                            <% }); %>
+                        </ul>
+                        <% } %>
+                    </li>
+                    <li><a href="/galeri" class="fw-semibold text-decoration-none">Galeri</a></li>
+                    <li>
+                        <span class="fw-semibold">Hesabım</span>
+                        <ul>
+                            <li><a href="/auth/login">Giriş yap</a></li>
+                            <li><a href="/auth/register">Kayıt ol</a></li>
+                            <li><a href="/taleplerim">Taleplerim</a></li>
+                            <li><a href="/bildirimler">Bildirimler</a></li>
+                        </ul>
+                    </li>
+                    <li>
+                        <span class="fw-semibold">Yönetim paneli</span>
+                        <span class="cp-text-sm cp-text-muted ms-1">(giriş ve yetki gerekir)</span>
+                        <ul>
+                            <li><a href="/admin">Pano</a></li>
+                            <li><a href="/admin/talepler">Talepler</a></li>
+                            <li><a href="/admin/list/anc">Duyurular</a></li>
+                            <li><a href="/admin/list/gallery">Galeri</a></li>
+                            <li><a href="/admin/list/category">Kategoriler</a></li>
+                            <li><a href="/admin/list/department">Birimler</a></li>
+                            <li><a href="/admin/list/user">Kullanıcılar</a></li>
+                        </ul>
+                    </li>
+                </ul>
+            </section>
+        </div>
+    </main>
+
+    <%- include("../partials/footer") %>
+    <%- include("../partials/script") %>
+</body>
+</html>

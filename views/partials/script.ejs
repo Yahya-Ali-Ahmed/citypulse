@@ -1,0 +1,20 @@
+<script src="/libs/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<% if (typeof useDataTables !== "undefined" && useDataTables) { %>
+<script src="https://cdn.datatables.net/1.13.8/js/jquery.dataTables.min.js"></script>
+<script src="https://cdn.datatables.net/1.13.8/js/dataTables.bootstrap5.min.js"></script>
+<% } %>
+<% if (typeof useValidation !== "undefined" && useValidation) { %>
+<script src="https://cdn.jsdelivr.net/npm/jquery-validation@1.19.5/dist/jquery.validate.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jquery-validation@1.19.5/dist/localization/messages_tr.min.js"></script>
+<% } %>
+<% if (typeof useCkEditor !== "undefined" && useCkEditor) { %>
+<script src="https://cdn.ckeditor.com/ckeditor5/41.4.2/classic/ckeditor.js"></script>
+<% } %>
+<% if (typeof useCharts !== "undefined" && useCharts) { %>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<% } %>
+<script src="/static/js/main.js"></script>
+<% if (typeof isAdminLayout !== "undefined" && isAdminLayout) { %>
+<script src="/static/js/admin.js"></script>
+<% } %>

@@ -1,0 +1,222 @@
+.cp-admin-wrapper {
+    display: flex;
+    min-height: 100vh;
+    width: 100%;
+    background-color: var(--cp-pavement);
+    overflow-x: hidden;
+}
+
+.cp-admin-sidebar {
+    width: 250px;
+    flex-shrink: 0;
+    background-color: var(--cp-ink);
+    color: #FFFFFF;
+    display: flex;
+    flex-direction: column;
+    border-right: 1px solid var(--cp-ink);
+}
+
+.cp-admin-brand {
+    padding: 1.1rem 1.25rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.cp-admin-brand a {
+    color: #FFFFFF;
+    text-decoration: none;
+    font-weight: 800;
+    font-size: 1.2rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.cp-admin-brand-mark {
+    width: 26px;
+    height: 26px;
+    border-radius: 4px;
+    background-color: var(--cp-sign);
+    color: #FFFFFF;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.85rem;
+    font-weight: 800;
+}
+
+.cp-admin-nav {
+    list-style: none;
+    padding: 0.75rem 0;
+    margin: 0;
+    flex: 1 0 auto;
+}
+
+.cp-admin-nav-label {
+    padding: 0.75rem 1.25rem 0.25rem;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: #A8B3BE;
+}
+
+.cp-admin-nav a {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.65rem 1.25rem;
+    color: #E6EAEE;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 0.95rem;
+    border-left: 3px solid transparent;
+}
+
+.cp-admin-nav a:hover,
+.cp-admin-nav a:focus {
+    color: #FFFFFF;
+    background-color: rgba(255, 255, 255, 0.06);
+}
+
+.cp-admin-nav a.active {
+    color: #FFFFFF;
+    border-left: 3px solid var(--cp-signal);
+    background-color: rgba(255, 255, 255, 0.08);
+}
+
+.cp-admin-sidebar-footer {
+    border-top: 1px solid rgba(255, 255, 255, 0.14);
+    padding: 0.75rem 0;
+}
+
+.cp-admin-sidebar-footer a {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.55rem 1.25rem;
+    color: #E6EAEE;
+    text-decoration: none;
+    font-size: 0.92rem;
+    font-weight: 600;
+}
+
+.cp-admin-sidebar-footer a:hover,
+.cp-admin-sidebar-footer a:focus {
+    color: #FFFFFF;
+    background-color: rgba(255, 255, 255, 0.06);
+}
+
+.cp-admin-main {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    background-color: var(--cp-pavement);
+}
+
+.cp-admin-topbar {
+    background-color: var(--cp-surface);
+    border-bottom: 1px solid var(--cp-line);
+    padding: 0.7rem 1.25rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+}
+
+.cp-admin-content {
+    flex: 1 0 auto;
+    padding: 1.5rem 1.25rem;
+}
+
+.cp-admin-backdrop {
+    display: none;
+}
+
+/* CKEditor yüksekliği */
+.ck-editor__editable_inline {
+    min-height: 250px;
+}
+
+/* DataTables uyum ayarları */
+.dataTables_wrapper .dataTables_filter input,
+.dataTables_wrapper .dataTables_length select {
+    border: 1px solid var(--cp-line);
+    border-radius: 4px;
+    padding: 0.3rem 0.55rem;
+    color: var(--cp-ink);
+    background-color: var(--cp-surface);
+}
+
+.dataTables_wrapper .dataTables_length select {
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    appearance: none;
+    padding-right: 2rem;
+    min-width: 4.5rem;
+    line-height: 1.4;
+}
+
+.dataTables_wrapper .dataTables_length select::picker-icon {
+    display: none;
+}
+
+.dataTables_wrapper td .btn-sm {
+    white-space: nowrap;
+}
+
+.dataTables_wrapper .dataTables_filter input:focus,
+.dataTables_wrapper .dataTables_length select:focus {
+    outline: 3px solid var(--cp-sign);
+    outline-offset: 0;
+    border-color: var(--cp-sign);
+}
+
+.dataTables_wrapper .dataTables_info,
+.dataTables_wrapper .dataTables_length label,
+.dataTables_wrapper .dataTables_filter label {
+    font-size: var(--cp-fs-sm);
+    color: var(--cp-muted);
+}
+
+table.dataTable thead th {
+    background-color: var(--cp-pavement);
+    color: var(--cp-ink);
+    font-weight: 800;
+    border-bottom: 2px solid var(--cp-sign);
+    white-space: nowrap;
+}
+
+table.dataTable tbody td {
+    vertical-align: middle;
+    border-color: var(--cp-line);
+}
+
+/* Mobil yan menü */
+@media (max-width: 991.98px) {
+    .cp-admin-sidebar {
+        position: fixed;
+        top: 0;
+        left: -260px;
+        bottom: 0;
+        z-index: 1045;
+        transition: left 0.2s ease;
+    }
+
+    .cp-admin-wrapper.sidebar-open .cp-admin-sidebar {
+        left: 0;
+    }
+
+    .cp-admin-wrapper.sidebar-open .cp-admin-backdrop {
+        display: block;
+        position: fixed;
+        inset: 0;
+        background-color: rgba(23, 33, 43, 0.5);
+        z-index: 1040;
+    }
+
+    .cp-admin-content {
+        padding: 1.15rem 0.9rem;
+    }
+}

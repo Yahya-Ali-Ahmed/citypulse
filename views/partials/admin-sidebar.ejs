@@ -1,0 +1,78 @@
+<%
+    const adminFlag = typeof isAdmin !== "undefined" && isAdmin;
+    const pathNow = typeof currentPath !== "undefined" ? currentPath : "";
+    const siteName = typeof site !== "undefined" ? site.name : "CityPulse";
+%>
+<aside class="cp-admin-sidebar" aria-label="Yönetim menüsü">
+    <div class="cp-admin-brand">
+        <a href="/admin">
+            <span class="cp-admin-brand-mark" aria-hidden="true">CP</span>
+            <span><%= siteName %></span>
+        </a>
+        <button type="button" id="sidebarClose" class="btn btn-sm btn-outline-light d-lg-none" aria-label="Menüyü kapat">
+            <i class="bi bi-x-lg" aria-hidden="true"></i>
+            <span class="visually-hidden">Kapat</span>
+        </button>
+    </div>
+
+    <ul class="cp-admin-nav">
+        <li>
+            <a href="/admin" class="<%= pathNow === '/admin' || pathNow === '/admin/' ? 'active' : '' %>">
+                <i class="bi bi-speedometer2" aria-hidden="true"></i>
+                <span>Pano</span>
+            </a>
+        </li>
+        <li>
+            <a href="/admin/talepler" class="<%= pathNow.startsWith('/admin/talepler') || pathNow.startsWith('/admin/talep/') ? 'active' : '' %>">
+                <i class="bi bi-card-checklist" aria-hidden="true"></i>
+                <span>Talepler</span>
+            </a>
+        </li>
+        <li>
+            <a href="/admin/list/anc" class="<%= pathNow.startsWith('/admin/list/anc') || pathNow.startsWith('/admin/anc') ? 'active' : '' %>">
+                <i class="bi bi-megaphone" aria-hidden="true"></i>
+                <span>Duyurular</span>
+            </a>
+        </li>
+        <li>
+            <a href="/admin/list/gallery" class="<%= pathNow.startsWith('/admin/list/gallery') || pathNow.startsWith('/admin/gallery') ? 'active' : '' %>">
+                <i class="bi bi-images" aria-hidden="true"></i>
+                <span>Galeri</span>
+            </a>
+        </li>
+
+        <% if (adminFlag) { %>
+        <li class="cp-admin-nav-label">Sistem yönetimi</li>
+        <li>
+            <a href="/admin/list/category" class="<%= pathNow.startsWith('/admin/list/category') || pathNow.startsWith('/admin/category') ? 'active' : '' %>">
+                <i class="bi bi-tags" aria-hidden="true"></i>
+                <span>Kategoriler</span>
+            </a>
+        </li>
+        <li>
+            <a href="/admin/list/department" class="<%= pathNow.startsWith('/admin/list/department') || pathNow.startsWith('/admin/department') ? 'active' : '' %>">
+                <i class="bi bi-building" aria-hidden="true"></i>
+                <span>Birimler</span>
+            </a>
+        </li>
+        <li>
+            <a href="/admin/list/user" class="<%= pathNow.startsWith('/admin/list/user') || pathNow.startsWith('/admin/user') ? 'active' : '' %>">
+                <i class="bi bi-people" aria-hidden="true"></i>
+                <span>Kullanıcılar</span>
+            </a>
+        </li>
+        <% } %>
+    </ul>
+
+    <div class="cp-admin-sidebar-footer">
+        <a href="/">
+            <i class="bi bi-box-arrow-up-left" aria-hidden="true"></i>
+            <span>Siteye dön</span>
+        </a>
+        <a href="/auth/logout">
+            <i class="bi bi-box-arrow-right" aria-hidden="true"></i>
+            <span>Çıkış yap</span>
+        </a>
+    </div>
+</aside>
+<div class="cp-admin-backdrop" id="adminBackdrop" aria-hidden="true"></div>

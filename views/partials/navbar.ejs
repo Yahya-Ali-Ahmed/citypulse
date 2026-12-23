@@ -1,0 +1,86 @@
+<%
+    const authFlag = typeof isAuth !== "undefined" && isAuth;
+    const staffFlag = typeof isStaff !== "undefined" && isStaff;
+    const citizenFlag = typeof isCitizen !== "undefined" && isCitizen;
+    const pathNow = typeof currentPath !== "undefined" ? currentPath : "";
+    const unread = typeof unreadCount !== "undefined" ? Number(unreadCount) : 0;
+    const siteName = typeof site !== "undefined" ? site.name : "CityPulse";
+    const siteCity = typeof site !== "undefined" ? site.city : "Kastamonu";
+    const displayName = typeof fullname !== "undefined" && fullname ? fullname : "Hesabım";
+%>
+<header>
+    <nav class="navbar navbar-expand-lg cp-navbar" aria-label="Ana menü">
+        <div class="container">
+            <a class="cp-brand" href="/">
+                <span class="cp-brand-mark" aria-hidden="true">CP</span>
+                <span class="cp-brand-text">
+                    <span class="cp-brand-name"><%= siteName %></span>
+                    <span class="cp-brand-city"><%= siteCity %></span>
+                </span>
+            </a>
+
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavbar" aria-controls="mainNavbar" aria-expanded="false" aria-label="Menüyü aç veya kapat">
+                <i class="bi bi-list fs-4" aria-hidden="true"></i>
+                <span class="visually-hidden">Menü</span>
+            </button>
+
+            <div class="collapse navbar-collapse" id="mainNavbar">
+                <ul class="navbar-nav me-auto mb-2 mb-lg-0 ms-lg-4 gap-lg-1">
+                    <li class="nav-item">
+                        <a class="nav-link <%= pathNow.startsWith('/talepler') && pathNow !== '/taleplerim' ? 'active' : '' %>" href="/talepler">Talepler</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link <%= pathNow.startsWith('/duyurular') ? 'active' : '' %>" href="/duyurular">Duyurular</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link <%= pathNow.startsWith('/galeri') ? 'active' : '' %>" href="/galeri">Galeri</a>
+                    </li>
+                </ul>
+
+                <div class="d-flex flex-column flex-sm-row align-items-stretch align-items-sm-center gap-2 pt-2 pt-lg-0">
+                    <% if (!staffFlag) { %>
+                    <a href="/talep-olustur" class="btn-signal btn-signal-mobile-full">
+                        <i class="bi bi-plus-square-fill" aria-hidden="true"></i>
+                        <span>Sorun bildir</span>
+                    </a>
+                    <% } %>
+
+                    <% if (authFlag && citizenFlag) { %>
+                    <a href="/bildirimler" class="cp-notif-link justify-content-center" title="Bildirimler" aria-label="Bildirimler<%= unread > 0 ? ', ' + unread + ' okunmamış' : '' %>">
+                        <i class="bi bi-bell" aria-hidden="true"></i>
+                        <span class="d-lg-none">Bildirimler</span>
+                        <% if (unread > 0) { %>
+                        <span class="cp-notif-count"><%= unread %></span>
+                        <% } %>
+                    </a>
+                    <% } %>
+
+                    <% if (authFlag) { %>
+                    <div class="dropdown">
+                        <button class="btn btn-outline-secondary dropdown-toggle w-100 d-flex align-items-center justify-content-center gap-2" type="button" id="accountMenuBtn" data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="bi bi-person" aria-hidden="true"></i>
+                            <span><%= displayName %></span>
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="accountMenuBtn">
+                            <% if (citizenFlag) { %>
+                            <li><a class="dropdown-item" href="/taleplerim">Taleplerim</a></li>
+                            <li><a class="dropdown-item" href="/bildirimler">Bildirimler</a></li>
+                            <% } %>
+                            <% if (staffFlag) { %>
+                            <li><a class="dropdown-item" href="/admin">Yönetim paneli</a></li>
+                            <% } %>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="/auth/logout">Çıkış yap</a></li>
+                        </ul>
+                    </div>
+                    <% } else { %>
+                    <div class="d-flex gap-2">
+                        <a href="/auth/login" class="btn btn-outline-primary flex-fill">Giriş yap</a>
+                        <a href="/auth/register" class="btn btn-primary flex-fill">Kayıt ol</a>
+                    </div>
+                    <% } %>
+                </div>
+            </div>
+        </div>
+    </nav>
+</header>

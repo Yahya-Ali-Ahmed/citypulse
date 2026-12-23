@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <%- include("../partials/head") %>
+</head>
+<body>
+    <%- include("../partials/navbar") %>
+
+    <main class="container py-4">
+        <div class="cp-page-header">
+            <h1 class="mb-1"><%= contentTitle %></h1>
+            <p class="mb-0 cp-text-muted">Belediye birimleri tarafından tamamlanan saha çalışmaları.</p>
+        </div>
+
+        <% if (typeof message !== "undefined" && message) { %>
+        <div class="alert alert-<%= (typeof message === 'object' && message.class) ? message.class : 'info' %> mb-4" role="alert">
+            <%= (typeof message === "object" && message.text) ? message.text : message %>
+        </div>
+        <% } %>
+
+        <% if (items && items.length > 0) { %>
+        <div class="row g-3">
+            <% items.forEach(function (item) { %>
+            <div class="col-sm-6 col-md-4">
+                <article class="cp-panel cp-panel-compact h-100">
+                    <button
+                        type="button"
+                        class="cp-gallery-trigger"
+                        data-bs-toggle="modal"
+                        data-bs-target="#galleryModal"
+                        data-image="/static/images/<%= item.image %>"
+                        data-title="<%= item.title %>"
+                        data-description="<%= item.description ? item.description : '' %>"
+                    >
+                        <img src="/static/images/<%= item.image %>" alt="<%= item.title %>" class="cp-gallery-thumb mb-2">
+                        <span class="d-block fw-bold text-dark"><%= item.title %></span>
+                    </button>
+                </article>
+            </div>
+            <% }); %>
+        </div>
+        <% } else { %>
+        <section class="cp-panel py-5 text-center">
+            <p class="fw-bold mb-2">Galeride henüz yayınlanmış görsel bulunmuyor.</p>
+            <p class="cp-text-muted mb-3">Tamamlanan saha çalışmaları eklendiğinde burada görüntülenecektir.</p>
+            <a href="/talepler" class="btn btn-outline-primary">Talepleri incele</a>
+        </section>
+        <% } %>
+    </main>
+
+    <div class="modal fade" id="galleryModal" tabindex="-1" aria-labelledby="galleryModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2 class="modal-title fs-5" id="galleryModalLabel">Galeri görseli</h2>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Kapat"></button>
+                </div>
+                <div class="modal-body">
+                    <img id="galleryModalImg" src="" alt="" class="cp-gallery-modal-img mb-3">
+                    <p id="galleryModalDesc" class="cp-prose mb-0 cp-text-muted d-none"></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <%- include("../partials/footer") %>
+    <%- include("../partials/script") %>
+</body>
+</html>

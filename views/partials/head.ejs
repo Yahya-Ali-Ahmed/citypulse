@@ -1,0 +1,15 @@
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title><%= typeof title !== "undefined" ? title : "CityPulse" %> - <%= typeof site !== "undefined" ? site.name : "CityPulse" %></title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+<link rel="stylesheet" href="/libs/bootstrap/dist/css/bootstrap.min.css">
+<% if (typeof useDataTables !== "undefined" && useDataTables) { %>
+<link rel="stylesheet" href="https://cdn.datatables.net/1.13.8/css/dataTables.bootstrap5.min.css">
+<% } %>
+<link rel="stylesheet" href="/static/css/style.css">
+<% if (typeof isAdminLayout !== "undefined" && isAdminLayout) { %>
+<link rel="stylesheet" href="/static/css/admin.css">
+<% } %>

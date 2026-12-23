@@ -1,0 +1,173 @@
+<%
+    function formatTrDate(value) {
+        if (!value) return "";
+        const d = new Date(value);
+        if (Number.isNaN(d.getTime())) return "";
+        const day = String(d.getDate()).padStart(2, "0");
+        const month = String(d.getMonth() + 1).padStart(2, "0");
+        const year = d.getFullYear();
+        return day + "." + month + "." + year;
+    }
+
+    const movements = typeof recentMovements !== "undefined" && Array.isArray(recentMovements) ? recentMovements : [];
+    const ancList = typeof announcements !== "undefined" && Array.isArray(announcements) ? announcements : [];
+    const showcase = typeof resolvedShowcase !== "undefined" && Array.isArray(resolvedShowcase) ? resolvedShowcase : [];
+    const st = typeof stats !== "undefined" && stats ? stats : { openCount: 0, resolvedThisMonth: 0, avgResolutionHours: 0 };
+    const staffFlag = typeof isStaff !== "undefined" && isStaff;
+%>
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <%- include("../partials/head") %>
+</head>
+<body>
+    <%- include("../partials/navbar") %>
+
+    <main class="container py-4 py-lg-5">
+        <% if (typeof message !== "undefined" && message) { %>
+        <div class="alert alert-<%= (typeof message === 'object' && message.class) ? message.class : 'info' %> mb-4" role="alert">
+            <%= (typeof message === "object" && message.text) ? message.text : message %>
+        </div>
+        <% } %>
+
+        <section class="row g-4 align-items-start">
+            <div class="col-lg-6">
+                <h1 class="cp-hero-title mb-3">Sokağındaki sorunu bildir, çözülene kadar takip et.</h1>
+                <p class="cp-prose cp-text-muted fs-5 mb-4">
+                    Talebin ilgili belediye birimine gider; inceleme, işlem ve çözüm adımlarını buradan takip edersin.
+                </p>
+                <div class="d-flex flex-column flex-sm-row gap-2">
+                    <% if (!staffFlag) { %>
+                    <a href="/talep-olustur" class="btn-signal btn-signal-mobile-full">
+                        <i class="bi bi-plus-square-fill" aria-hidden="true"></i>
+                        <span>Sorun bildir</span>
+                    </a>
+                    <% } else { %>
+                    <a href="/admin/talepler" class="btn btn-primary">Talepleri yönet</a>
+                    <% } %>
+                    <a href="/talepler" class="btn btn-outline-primary">Açık talepleri incele</a>
+                </div>
+            </div>
+
+            <div class="col-lg-6">
+                <div class="cp-board-panel" aria-label="Son hareketler">
+                    <div class="cp-board-head">
+                        <span>Son hareketler</span>
+                        <a href="/talepler">Tüm talepler</a>
+                    </div>
+                    <% if (movements.length > 0) { %>
+                    <div class="table-responsive">
+                        <table class="cp-board-table">
+                            <thead>
+                                <tr>
+                                    <th>Talep</th>
+                                    <th>Kategori</th>
+                                    <th>Durum</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <% movements.forEach(function (m) {
+                                    const rep = m.report;
+                                    const catName = rep && rep.category ? rep.category.name : "-";
+                                %>
+                                <tr>
+                                    <td class="cp-tabular fw-semibold">
+                                        <% if (rep && rep.url) { %>
+                                        <a href="/talep/<%= rep.url %>" class="text-decoration-none">#<%= String(rep.id).padStart(5, "0") %></a>
+                                        <% } else if (rep) { %>
+                                        #<%= String(rep.id).padStart(5, "0") %>
+                                        <% } else { %>
+                                        -
+                                        <% } %>
+                                    </td>
+                                    <td class="cp-text-sm"><%= catName %></td>
+                                    <td><%- include("../partials/status", { statusKey: m.status }) %></td>
+                                </tr>
+                                <% }); %>
+                            </tbody>
+                        </table>
+                    </div>
+                    <% } else { %>
+                    <div class="p-4 cp-text-sm cp-text-muted">Henüz kaydedilmiş talep hareketi bulunmuyor.</div>
+                    <% } %>
+                </div>
+            </div>
+        </section>
+
+        <section class="cp-stat-strip" aria-label="Özet istatistikler">
+            <span><strong><%= st.openCount %></strong> açık talep</span>
+            <span><strong><%= st.resolvedThisMonth %></strong> talep bu ay çözüldü</span>
+            <span>ortalama <strong><%= st.avgResolutionHours %></strong> saatte çözüm</span>
+        </section>
+
+        <section class="row g-4 mt-2">
+            <div class="col-lg-6">
+                <div class="cp-panel h-100">
+                    <div class="d-flex align-items-baseline justify-content-between gap-2 pb-2 mb-3 border-bottom">
+                        <h2 class="h4 mb-0">Duyurular</h2>
+                        <a href="/duyurular" class="cp-text-sm fw-semibold text-decoration-none">Tümünü gör</a>
+                    </div>
+
+                    <% if (ancList.length > 0) { %>
+                    <div>
+                        <% ancList.forEach(function (item) { %>
+                        <article class="cp-home-anc-item">
+                            <div class="d-flex flex-wrap gap-3 cp-text-sm cp-text-muted mb-1">
+                                <span class="cp-tabular"><%= formatTrDate(item.createdAt) %></span>
+                                <span><%= item.department ? item.department.name : "Genel duyuru" %></span>
+                            </div>
+                            <h3 class="h6 mb-0">
+                                <a href="/duyuru/<%= item.url %>" class="text-decoration-none text-dark"><%= item.title %></a>
+                            </h3>
+                        </article>
+                        <% }); %>
+                    </div>
+                    <% } else { %>
+                    <p class="cp-text-sm cp-text-muted mb-0">Henüz yayınlanmış duyuru bulunmuyor.</p>
+                    <% } %>
+                </div>
+            </div>
+
+            <div class="col-lg-6">
+                <div class="cp-panel h-100">
+                    <div class="d-flex align-items-baseline justify-content-between gap-2 pb-2 mb-3 border-bottom">
+                        <h2 class="h4 mb-0">Son çözülenler</h2>
+                        <a href="/galeri" class="cp-text-sm fw-semibold text-decoration-none">Galeriyi gör</a>
+                    </div>
+
+                    <% if (showcase.length > 0) { %>
+                    <div>
+                        <% showcase.forEach(function (item) { %>
+                        <article class="cp-showcase-item">
+                            <div class="d-flex flex-wrap align-items-baseline gap-2 mb-1">
+                                <span class="cp-report-id">#<%= String(item.id).padStart(5, "0") %></span>
+                                <a href="/talep/<%= item.url %>" class="cp-report-title"><%= item.title %></a>
+                            </div>
+                            <p class="cp-text-sm cp-text-muted mb-2">
+                                <%= item.neighborhood ? item.neighborhood.name : "" %>
+                            </p>
+                            <div class="row g-2">
+                                <div class="col-6">
+                                    <span class="d-block cp-text-sm fw-semibold mb-1">Önce</span>
+                                    <img src="/static/images/<%= item.image %>" alt="Çözüm öncesi: <%= item.title %>" class="cp-showcase-photo">
+                                </div>
+                                <div class="col-6">
+                                    <span class="d-block cp-text-sm fw-semibold mb-1">Sonra</span>
+                                    <img src="/static/images/<%= item.afterImage %>" alt="Çözüm sonrası: <%= item.title %>" class="cp-showcase-photo">
+                                </div>
+                            </div>
+                        </article>
+                        <% }); %>
+                    </div>
+                    <% } else { %>
+                    <p class="cp-text-sm cp-text-muted mb-0">Öncesi ve sonrası görselli çözülen talep henüz eklenmedi.</p>
+                    <% } %>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <%- include("../partials/footer") %>
+    <%- include("../partials/script") %>
+</body>
+</html>
